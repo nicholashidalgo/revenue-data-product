@@ -3,10 +3,10 @@
 from __future__ import annotations
 
 import uuid
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
-from pyspark.sql import Row, SparkSession, functions as F
-
+from pyspark.sql import Row, SparkSession
+from pyspark.sql import functions as F
 
 FRESHNESS_SLA_DAYS = 2
 DRIFT_TOLERANCE_PCT = 0.01
@@ -51,7 +51,7 @@ def _log_run(
 ) -> None:
     row = Row(
         run_id=run_id,
-        run_timestamp=datetime.now(timezone.utc),
+        run_timestamp=datetime.now(UTC),
         row_count=row_count,
         source_row_count=source_row_count,
         drift_pct=drift_pct,

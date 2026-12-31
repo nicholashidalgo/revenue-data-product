@@ -154,7 +154,7 @@ The v1.0.0 release delivered:
 - Blocking DQ gates with reconciliation (`dq/checks.py`)
 - DQ task wrapper notebook (`notebooks/dq/run_checks_task.py`)
 - Published data contract (`DATA_CONTRACT.md`)
-- Architecture diagram (`docs/architecture.mmd`, `docs/architecture.png`)
+- Architecture diagram (`docs/architecture.mmd`)
 - Versioned CHANGELOG (`CHANGELOG.md`)
 
 Known limitations documented at release: full-overwrite load; Power BI model not yet connected; no auto-alerting.

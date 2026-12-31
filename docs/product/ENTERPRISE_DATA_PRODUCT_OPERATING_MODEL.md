@@ -103,7 +103,7 @@ Engineering ownership (pipeline, DQ, DDL) may be shared with a data engineering 
 
 ## 6. Architecture
 
-The pipeline architecture is documented in `docs/architecture.mmd` (Mermaid source) and `docs/architecture.png` (rendered).
+The pipeline architecture is documented in `docs/architecture.mmd` (Mermaid source), also shown in the README.
 
 **Summary:**
 
