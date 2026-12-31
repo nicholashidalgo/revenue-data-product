@@ -87,8 +87,8 @@ Engineering ownership (pipeline, DQ, DDL) may be shared with a data engineering 
 | Intake | Business case accepted; product scope defined | Completed — v1.0.0 |
 | Design | Data contract drafted; grain, SLA, exclusions defined | Completed — v1.0.0 |
 | Build | Pipeline, DQ gates, run log implemented | Completed — v1.0.0 |
-| Publish | Data contract published; consumers onboarded | Completed — v1.0.0 |
-| Operate | Nightly runs; DQ gates enforced; run log maintained | Active |
+| Publish | Data contract published; consumers onboarded | Contract published in v1.0.0; consumer onboarding is not claimed |
+| Operate | Nightly runs; DQ gates enforced; run log maintained | Designed; ongoing production operation is not claimed |
 | Extend | Incremental load, Power BI model, alerting | Planned — v1.1.0 |
 | Deprecate | Consumer migration plan; contract sunset | Not applicable |
 
@@ -226,14 +226,3 @@ A data product owner in an enterprise setting would use this operating model to:
 | Gold aggregate layer | Stable silver contract; consumer demand for pre-aggregated metrics | Medium |
 | Consumer registry in data contract | Structured YAML contract format | Low |
 | Multi-product portfolio governance | Second data product in scope | High |
-
----
-
-## 14. Interview Talking Points
-
-- The product encodes the realized-revenue business rule at the data layer so downstream consumers do not re-implement divergent filters. This is a central principle of data product design: business logic belongs at the data layer, not in reports.
-- The data contract is a commitment, not documentation. Breaking changes require consumer notification and a version increment. Additive changes are defined and safe.
-- The run log table is the operational audit trail. Every run — pass or fail — produces a record. Consumers can always determine whether the table they are reading passed its most recent DQ gate.
-- The DQ gates are blocking: a failed run does not write to the silver table. Consumers reading the table always read a passing state. This is a deliberate design decision.
-- SLA status is a run-level property, not a row-level attribute. It lives in the ops table, not on the transaction fact. This is both a design principle and a schema hygiene decision.
-- The operating model distinguishes implemented capabilities (v1.0.0) from planned work (v1.1.0) and reference patterns. Overclaiming is a risk in data product documentation; this model avoids it.

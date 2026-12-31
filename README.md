@@ -27,9 +27,9 @@
 
 ### What This Does
 
-Productizes the realized-revenue view of sales so Finance and Analytics consume one contracted source instead of reconciling divergent filters across dashboards. Business rules live in the data layer. Data quality signals live on the runs table. Consumers stay thin and governed.
+Productizes the realized-revenue view of sales so Finance and Analytics consume one contracted source instead of reconciling divergent filters across dashboards. Business rules live in the data layer. Data quality signals live on the runs table. Consumers stay thin and governed. This is a demonstration project and is not presented as a production deployment.
 
-The pipeline: Azure SQL star schema is ingested via JDBC into Databricks. A PySpark transformation applies the Completed-only realized-revenue rule, joins conformed dimensions, and writes a partitioned Delta table at `revenue.silver.fact_sales_completed`. A published data contract defines ownership, SLA, grain, semantics, and exclusion policy. A blocking DQ task enforces null, grain, status, and freshness gates plus source-to-curated reconciliation. Every run logs one row to `revenue.ops.fact_sales_completed_runs` with SLA status, drift, and failure detail. Power BI consumes the silver table and reads the runs table for a health tile.
+The pipeline: Azure SQL star schema is ingested via JDBC into Databricks. A PySpark transformation applies the Completed-only realized-revenue rule, joins conformed dimensions, and writes a partitioned Delta table at `revenue.silver.fact_sales_completed`. A published data contract defines ownership, SLA, grain, semantics, and exclusion policy. A blocking DQ task enforces null, grain, status, and freshness gates plus source-to-curated reconciliation. Every run logs one row to `revenue.ops.fact_sales_completed_runs` with SLA status, drift, and failure detail. A Power BI semantic model that reads the silver table and shows a health tile from the runs table is planned for v1.1.0.
 
 ---
 
@@ -43,7 +43,7 @@ The silver job reads Azure SQL via JDBC, applies the Completed-only business rul
 
 ### Platform Walkthrough
 
-The same flow, shown across the platforms it actually runs on.
+Screenshots from the demonstration environments used to build this project.
 
 **1. Source relational schema.** Azure SQL (`EnterpriseSalesAnalytics`) holds the conformed star schema — `dim_customer`, `dim_date`, `dim_product`, `dim_region`, `dim_sales_rep`, and the `fact_sales` / `fact_quota` / `fact_shipments` transaction tables. This is the system of record; no business rules are applied here.
 
@@ -53,7 +53,7 @@ The same flow, shown across the platforms it actually runs on.
 
 ![Databricks ingestion](docs/images/databricks-ingestion.png)
 
-**3. Curated lakehouse output.** The curated dimension and fact tables land in the lakehouse as the governed contract surface. Power BI and operational reporting read from here — not from raw ingestion — so downstream consumers stay stable as source systems evolve.
+**3. Curated lakehouse output.** The curated dimension and fact tables land in the lakehouse as the governed contract surface. Power BI and operational reporting are intended to read from here, not from raw ingestion, so downstream consumers stay stable as source systems evolve.
 
 ![Curated output](docs/images/curated-output.png)
 
@@ -85,7 +85,7 @@ Dataset-level health lives in `revenue.ops.fact_sales_completed_runs`:
 | ![checks_passed](https://img.shields.io/badge/checks__passed-1e293b?style=flat-square) | Overall DQ outcome |
 | ![failure_message](https://img.shields.io/badge/failure__message-1e293b?style=flat-square) | Populated when `checks_passed = false` |
 
-This is the audit trail and the source of the health tile a Power BI semantic model reads.
+This is the audit trail and the intended source for the planned Power BI health tile.
 
 ---
 
@@ -178,7 +178,7 @@ The DQ task wraps `dq.checks.run_checks(spark, jdbc_url, jdbc_props)` so source-
 | ![Orchestration](https://img.shields.io/badge/Orchestration-FF3621?style=flat-square) | Databricks Workflows |
 | ![Quality](https://img.shields.io/badge/Quality-dc2626?style=flat-square) | Assertion-based checks run as final job task |
 | ![Monitoring](https://img.shields.io/badge/Monitoring-00ADD4?style=flat-square) | `revenue.ops.fact_sales_completed_runs` Delta table |
-| ![Consumer](https://img.shields.io/badge/Consumer-F2C811?style=flat-square) | Power BI semantic model |
+| ![Consumer](https://img.shields.io/badge/Consumer-F2C811?style=flat-square) | Power BI semantic model (planned) |
 | ![Governance](https://img.shields.io/badge/Governance-7c3aed?style=flat-square) | Published data contract + Unity Catalog lineage |
 
 ---

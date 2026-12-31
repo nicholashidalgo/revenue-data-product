@@ -254,13 +254,3 @@ The stakeholder engagement model is applied in practice when:
 | Stakeholder dashboard | Power BI report for product health, SLA trend, and roadmap status |
 | Governance review calendar | Scheduled quarterly governance reviews as calendar artifacts |
 | Executive report template | Reusable quarterly portfolio report template |
-
----
-
-## 14. Interview Talking Points
-
-- Breaking changes are a service reliability issue, not just a technical event. If a Finance analyst's month-end report breaks because you changed a metric definition without notification, you have created a business incident. The engagement model's most important function is preventing that.
-- The consumer onboarding checklist is where governance discipline is transmitted to new consumers. The data contract is only valuable if consumers read it and understand what they are agreeing to. Onboarding is the moment that commitment is made.
-- Proactive SLA failure communication is a trust-building behavior. Waiting for Finance to ask why the numbers changed is reactive. Sending a notification before they notice is what distinguishes a product team from a script team.
-- The decision authority matrix prevents scope creep and governance bypass. If a consumer asks you to change the inclusion policy without executive sponsor involvement, the matrix makes clear that is not in scope for an engineer-level decision.
-- The governance lead's role is not to slow down delivery. For non-breaking changes, they are not in the approval path. Their involvement is triggered by the events that actually require cross-product governance: breaking contract changes, new metric definitions, or consumers whose use case is outside the product scope.

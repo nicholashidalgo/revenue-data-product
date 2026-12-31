@@ -220,13 +220,3 @@ This document is applicable to any organization building a governed data product
 | Portfolio SLA dashboard | Cross-product run log query surface for portfolio-level SLA monitoring |
 | Formal intake tracking | Structured intake backlog in a project tracking tool |
 | Automated contract linting | CI check for contract completeness and consistency |
-
----
-
-## 14. Interview Talking Points
-
-- Portfolio strategy is the difference between building one good data product and building a coherent data product estate. Without portfolio governance, individual products optimize locally and create technical debt at the portfolio level.
-- The current product establishes reusable patterns (run log schema, DQ gate module, data contract structure, namespace conventions) that subsequent products inherit. This is the compounding return of a well-designed first product.
-- Sequencing decisions are not just about business value. They include governance readiness, platform capacity, dependency risk, and consumer adoption readiness. A product that business wants first but has no identified owner and undefined business rules is not ready to build.
-- The shared dimension tables are a portfolio-level concern, not a product-level concern. If two products redefine `dim_customer` independently, you have created a governance problem that is expensive to unwind.
-- Breaking changes in one product can have portfolio-wide impact if shared dimensions or business rules are involved. The change control process is a portfolio governance mechanism, not just a product hygiene practice.

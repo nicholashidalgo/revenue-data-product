@@ -165,8 +165,8 @@ A data product roadmap of this structure is used to:
 - **Communicate to Finance**: "Incremental load is v1.1.0; full-overwrite nightly batch is the current behavior. History within a run window is stable."
 - **Manage a competing request**: "That request is in the backlog. It requires Bronze layer as a prerequisite. Bronze is a platform decision. I can commit it to the roadmap once that decision is made."
 - **Handle a breaking change request**: "Changing the inclusion policy is a breaking change. We need to assess which reports would be affected and give consumers 30 days to migrate before the old definition is deprecated."
-- **Report to leadership**: "v1.0.0 released on schedule. v1.1.0 delivers incremental load, Power BI model, and alerting. Here are the open backlog items and their priority rationale."
-- **Defend a deprioritization decision**: "The Bronze layer is in backlog because the platform team has not committed capacity and there is no current consumer use case for re-processing from raw. It will stay deprioritized until one of those conditions changes."
+- **Report to leadership**: summarize what v1.0.0 released, the planned v1.1.0 scope (incremental load, Power BI model, alerting), and the open backlog items with their priority rationale
+- **Defend a deprioritization decision**: explain what would need to change. For example, the Bronze layer stays in the backlog until platform capacity is available or a consumer needs re-processing from raw
 
 ---
 
@@ -197,13 +197,3 @@ A data product roadmap of this structure is used to:
 | Automated version tagging | Tag releases in git to make version history navigable |
 | Consumer request form | Structured intake template for new feature requests |
 | Dependency graph | Document cross-product dependencies as a portfolio-level artifact |
-
----
-
-## 14. Interview Talking Points
-
-- A roadmap is a product commitment, not a wishlist. The distinction between committed and backlog is the difference between a product and a project. Committed items have identified owners, assessed dependencies, and delivery confidence. Backlog items do not yet meet that bar.
-- The v1.0.0 CHANGELOG documents known limitations explicitly — full-overwrite load, no auto-alerting, Power BI model not yet connected. Documenting known limitations is a governance discipline. It sets accurate consumer expectations rather than overpromising.
-- Breaking changes cannot be scheduled without a consumer notification plan. This is not a process bureaucracy; it is a service reliability commitment. If Finance built a report on `net_revenue` and you change the definition without telling them, you have broken their reporting at month-end.
-- Delivery confidence is a gate on commitment, not a gate on execution. If the implementation approach is not understood, the item stays in backlog. Committing work with unknown unknowns creates schedule debt.
-- The v1.1.0 items — incremental load, Power BI model, alerting — are sequenced in that order because incremental load is the data reliability improvement, the Power BI model is the consumer-facing improvement, and alerting is the operational improvement. Reliability before usability before operations is a defensible sequencing principle.

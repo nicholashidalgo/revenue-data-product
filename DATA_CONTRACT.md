@@ -1,7 +1,7 @@
 # Data Contract : `revenue.silver.fact_sales_completed`
 
 ## Ownership
-- **Product owner:** Nick Hidalgo (Data Product Owner / Analytics Operations)
+- **Product owner:** Nick Hidalgo
 - **Producer system:** Azure SQL : `dbo.fact_sales` and conformed dimensions
 - **Intended consumers:** Finance reporting, revenue analytics, executive KPIs
 

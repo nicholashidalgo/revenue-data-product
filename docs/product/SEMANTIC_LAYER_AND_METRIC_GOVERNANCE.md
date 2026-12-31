@@ -262,13 +262,3 @@ In a workplace data product context, this document is used to:
 | Data catalog integration | Publish metric definitions to a data catalog (Atlan, Alation, DataHub) |
 | Automated lineage documentation | Generate lineage docs from notebook column-level operations |
 | Gold aggregate metrics | Pre-computed `SUM(net_revenue)` by segment, fiscal quarter for executive dashboards |
-
----
-
-## 14. Interview Talking Points
-
-- Certified metrics are defined once at the data layer and protected from downstream redefinition. This is the core value of a governed semantic layer: one answer to "what is net revenue," not one per team.
-- The data contract is the consumer-facing commitment. It makes the exclusion policy explicit: Pending, Cancelled, and Shipped are out by design, not by accident. Consumers who need in-flight revenue need a different product.
-- Breaking versus non-breaking classification for metric changes is a governance discipline. Most teams conflate all changes as either "safe" or "risky." Formal classification enables faster delivery on non-breaking changes while ensuring breaking changes get the communication process they require.
-- The DQ gate in `dq/checks.py` enforces the semantic policy at every run. A null in `net_revenue` fails the job. A non-Completed row fails the job. The semantic rules are not advisory; they are execution gates.
-- Inner joins on all dimension tables at transformation time enforce referential integrity as part of the build. Any transaction without a matching customer, product, or date key is excluded at build time and is detected by the source-to-curated reconciliation gate.

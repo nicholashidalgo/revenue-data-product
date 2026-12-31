@@ -138,11 +138,11 @@ These metrics require operational measurement beyond the current implementation:
 
 The value realization framework is used in practice to:
 
-- **Make the case for continued investment**: "The product ran GREEN for X of the last Y runs. Freshness lag averaged Z days. The source-to-curated drift was within 1% on every passing run. Finance has not raised a reconciliation discrepancy since the product went live."
-- **Identify improvement opportunities**: "The product hit AMBER SLA status 3 times last month due to source system lag. This is the business case for the alerting webhook in v1.1.0 — proactive notification before Finance notices."
+- **Make the case for continued investment**: report the share of GREEN runs, average freshness lag, and source-to-curated drift over a defined period, taken from the runs table
+- **Identify improvement opportunities**: use the count and cause of AMBER runs to assess whether the alerting webhook planned for v1.1.0 is justified
 - **Defend prioritization decisions**: "Incremental load is v1.1.0 priority because full-overwrite means there is no history within the nightly window. If Finance needs to audit a revenue figure for a specific intra-month date, the current product cannot support that."
-- **Report to leadership**: "We have one certified data product live. The DQ gates blocked X failed runs that would have delivered incorrect data to Finance. The audit trail is in the runs table."
-- **Assess realized vs. expected value**: "We committed to eliminating divergent revenue filter logic across Finance and Analytics. Evidence: one data contract, one inclusion policy, one certified `net_revenue` column. Deviation requires a product change request."
+- **Report to leadership**: summarize run outcomes and DQ gate failures for the period, with the runs table as the audit trail
+- **Assess realized vs. expected value**: compare the design goal (one data contract, one inclusion policy, one certified `net_revenue` column) with how consumers use the data; deviation requires a product change request
 
 ---
 
@@ -176,13 +176,3 @@ The value realization framework is used in practice to:
 | Consumer adoption tracking | Unity Catalog access log analysis; quantify active consumer count |
 | Manual work baseline survey | Document pre-product state for before/after comparison |
 | Value dashboard | Combine SLA metrics, adoption, and quality into a single product health report |
-
----
-
-## 14. Interview Talking Points
-
-- Value realization for data products has two components: design-intent value (the product is structured to deliver this value) and measured value (here is evidence the value was delivered). This framework is honest about which claims are design-intent and which require operational measurement.
-- The run log table is the value measurement infrastructure. Every run produces a record. SLA status, freshness lag, drift, and failure detail are captured automatically. This is the data you need to report product value to a sponsor — without it, value reporting is anecdotal.
-- Manual work reduction and stakeholder confidence are real value categories but they require a baseline measurement before the product and a follow-up measurement after. Without a before/after comparison, you cannot claim quantified savings. This framework does not fabricate that comparison.
-- The DQ blocking gate is itself a value delivery mechanism. A failed run that does not write to the silver table is a prevented data quality incident. The runs table tracks how many of those occurred. That is a measurable value signal.
-- The certified `net_revenue` and `gross_margin` columns prevent downstream redefinition. The value of that is not the metric itself — it is that Finance and Analytics are answering the same question from the same definition. That alignment is the product's primary governance value, and it is delivered on day one of publication.

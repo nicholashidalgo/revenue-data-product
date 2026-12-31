@@ -189,7 +189,7 @@ This delivery model is used in practice when:
 - **Handling an unplanned change request**: triage against the backlog; classify; determine if it fits the current version or defers to the next
 - **Managing a breaking change**: draft consumer notification; agree migration timeline; get governance sign-off; schedule alongside or ahead of the change
 - **Responding to a post-release regression**: check the run log for the first post-release runs; identify the failure message; triage against the pre-deployment checklist to identify which step was missed
-- **Reporting delivery health**: "v1.0.0 delivered on time with all committed items. Two known limitations were documented at release. Both are addressed in the v1.1.0 scope."
+- **Reporting delivery health**: list the items released, the known limitations documented at release, and the version each limitation is scheduled for
 
 ---
 
@@ -223,13 +223,3 @@ This delivery model is used in practice when:
 | Automated CHANGELOG generation | Generate version entries from labeled PRs |
 | Consumer acceptance test harness | SQL-based validation queries consumers run against the silver table |
 | Pre-deployment DDL validation | Schema drift detection between DDL script and live table |
-
----
-
-## 14. Interview Talking Points
-
-- Breaking versus non-breaking classification is a delivery discipline, not just a documentation exercise. It determines whether consumer notification is required, whether a migration timeline needs to be agreed, and whether governance sign-off is needed. Without the classification, teams discover breaking changes at month-end.
-- The CHANGELOG is a delivery artifact, not an afterthought. The v1.0.0 CHANGELOG documents known limitations and planned items. This is how consumers know the product's current boundaries and what to expect in the next version.
-- The pre-deployment checklist encodes the lessons from every data incident caused by a deployment without complete preparation. Each item on the checklist corresponds to a real failure mode: data contract not updated, consumer not notified, DDL change not tested, DQ module not validated.
-- The full-overwrite load pattern is documented as a known limitation at v1.0.0 release. That transparency is a delivery practice: consumers are not discovering limitations through failed reports; they are informed at release.
-- Unit tests for the DQ gate module are the most valuable engineering extension to this delivery model. Blocking gates that cannot be tested in isolation from a live Spark cluster are a delivery risk. A `pytest` suite with mock fixtures would enable pre-deployment confidence on every change to `dq/checks.py`.
