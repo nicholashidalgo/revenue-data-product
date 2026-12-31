@@ -11,7 +11,8 @@ from pyspark.sql import Row, SparkSession, functions as F
 FRESHNESS_SLA_DAYS = 2
 DRIFT_TOLERANCE_PCT = 0.01
 
-TABLE = "revenue.silver.fact_sales_completed"
+CANDIDATE = "revenue.staging.fact_sales_completed_candidate"
+TARGET = "revenue.silver.fact_sales_completed"
 RUNS_TABLE = "revenue.ops.fact_sales_completed_runs"
 SOURCE_SQL = (
     "(SELECT COUNT(*) AS c FROM dbo.fact_sales "
@@ -19,8 +20,15 @@ SOURCE_SQL = (
 )
 
 
+RUN_SCHEMA = (
+    "run_id string, run_timestamp timestamp, row_count bigint, source_row_count bigint, "
+    "drift_pct double, lag_days int, sla_status string, checks_passed boolean, "
+    "failure_message string"
+)
+
+
 def _sla_status(lag_days: int | None) -> str:
-    if lag_days is None:
+    if lag_days is None or lag_days < 0:
         return "RED"
     if lag_days <= 1:
         return "GREEN"
@@ -52,13 +60,14 @@ def _log_run(
         checks_passed=checks_passed,
         failure_message=failure_message,
     )
-    df = spark.createDataFrame([row])
+    # The schema is explicit because Spark cannot infer a type for the empty columns of a clean run.
+    df = spark.createDataFrame([row], schema=RUN_SCHEMA)
     df.write.format("delta").mode("append").saveAsTable(runs_table)
 
 
 def run_checks(
     spark: SparkSession,
-    table: str = TABLE,
+    table: str = CANDIDATE,
     jdbc_url: str | None = None,
     jdbc_props: dict | None = None,
     runs_table: str | None = RUNS_TABLE,
@@ -68,7 +77,7 @@ def run_checks(
     Parameters
     ----------
     spark : SparkSession
-    table : fully qualified name of the curated table
+    table : fully qualified name of the candidate table, before it is published
     jdbc_url, jdbc_props : optional. If both provided, source-vs-curated
         reconciliation runs. If either is missing, reconciliation is skipped.
     runs_table : optional. If provided, every run logs one row regardless of
@@ -77,7 +86,8 @@ def run_checks(
     Raises
     ------
     AssertionError on any blocking failure. A run-log row is always written
-    before the exception propagates when runs_table is set.
+    before the exception propagates when runs_table is set. If that row cannot
+    be written the run fails, because an unrecorded run must not be published.
     """
     run_id = str(uuid.uuid4())
     failures: list[str] = []
@@ -122,6 +132,8 @@ def run_checks(
 
     if lag_days is None:
         failures.append("Freshness check failed: table is empty or no transaction_date")
+    elif lag_days < 0:
+        failures.append(f"Latest transaction_date is {-lag_days} days in the future")
     elif lag_days > FRESHNESS_SLA_DAYS:
         failures.append(
             f"Freshness SLA miss: {lag_days} days stale "
@@ -173,7 +185,7 @@ def run_checks(
                 runs_table=runs_table,
             )
         except Exception as exc:
-            print(f"Warning: failed to write run log to {runs_table}: {exc}")
+            failures.append(f"Run log could not be written to {runs_table}: {exc}")
 
     if failures:
         raise AssertionError("DQ failures:\n - " + "\n - ".join(failures))
@@ -187,3 +199,28 @@ def run_checks(
         "sla_status": sla_status,
         "checks_passed": checks_passed,
     }
+
+
+def publish(spark: SparkSession, candidate: str = CANDIDATE, target: str = TARGET) -> None:
+    """Replace the governed table with a candidate that has passed run_checks."""
+    (
+        spark.table(candidate)
+        .write.format("delta")
+        .mode("overwrite")
+        .partitionBy("fiscal_year", "fiscal_quarter")
+        .saveAsTable(target)
+    )
+
+
+def check_and_publish(
+    spark: SparkSession,
+    jdbc_url: str,
+    jdbc_props: dict,
+    candidate: str = CANDIDATE,
+    target: str = TARGET,
+    runs_table: str = RUNS_TABLE,
+) -> dict:
+    """Run every gate on the candidate and publish only if all of them pass."""
+    result = run_checks(spark, candidate, jdbc_url, jdbc_props, runs_table)
+    publish(spark, candidate, target)
+    return result

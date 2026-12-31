@@ -1,3 +1,6 @@
+CREATE SCHEMA IF NOT EXISTS revenue.staging;
+CREATE SCHEMA IF NOT EXISTS revenue.silver;
+
 CREATE TABLE IF NOT EXISTS revenue.silver.fact_sales_completed (
   transaction_id     STRING  NOT NULL,
   transaction_date   DATE    NOT NULL,

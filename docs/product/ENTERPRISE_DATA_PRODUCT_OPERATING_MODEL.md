@@ -151,8 +151,8 @@ Unity Catalog governs access to `revenue.silver` and `revenue.ops` schemas. Cons
 
 The two-task Databricks Workflow runs nightly:
 
-1. `notebooks/silver/fact_sales_completed.py` — JDBC extract, Completed-only transform, Delta overwrite
-2. `notebooks/dq/run_checks_task.py` — blocking DQ gates, reconciliation, run log append
+1. `notebooks/silver/fact_sales_completed.py` — JDBC extract, Completed-only transform, overwrite of the candidate table
+2. `notebooks/dq/run_checks_task.py` — blocking DQ gates, reconciliation, run log append, publish to silver on success
 
 Any DQ failure fails the workflow. The run log row is written before the exception propagates, so every run — pass or fail — has an audit record. Consumers reading the silver table always read a passing state because failed runs do not complete the write.
 

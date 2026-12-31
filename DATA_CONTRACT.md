@@ -1,7 +1,7 @@
 # Data Contract : `revenue.silver.fact_sales_completed`
 
 ## Ownership
-- **Product owner:** Nick Hidalgo
+- **Product owner:** Nicholas Hidalgo
 - **Producer system:** Azure SQL : `dbo.fact_sales` and conformed dimensions
 - **Intended consumers:** Finance reporting, revenue analytics, executive KPIs
 
@@ -16,7 +16,7 @@ One row per completed sales transaction. `transaction_id` is unique.
 
 ## Refresh & SLA
 - **Cadence:** nightly batch
-- **Freshness SLA:** `max(transaction_date) >= current_date - 2`
+- **Freshness SLA:** `max(transaction_date)` is within the last 2 days and not in the future
 - **Change policy:** additive schema changes are non-breaking;
   breaking changes require a new table version.
 

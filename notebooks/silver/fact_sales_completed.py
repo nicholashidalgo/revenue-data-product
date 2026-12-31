@@ -1,6 +1,9 @@
 # Databricks notebook source
 # notebooks/silver/fact_sales_completed.py
-from pyspark.sql import SparkSession, functions as F
+from pyspark.sql import SparkSession
+
+from dq.checks import CANDIDATE
+from dq.transform import build_curated
 
 spark = SparkSession.builder.getOrCreate()
 
@@ -16,7 +19,6 @@ JDBC_PROPS = {
     "trustServerCertificate": "false",
 }
 
-TARGET = "revenue.silver.fact_sales_completed"
 
 # --- Extract ---
 fact         = spark.read.jdbc(JDBC_URL, "dbo.fact_sales",    properties=JDBC_PROPS)
@@ -25,49 +27,15 @@ dim_product  = spark.read.jdbc(JDBC_URL, "dbo.dim_product",   properties=JDBC_PR
 dim_date     = spark.read.jdbc(JDBC_URL, "dbo.dim_date",      properties=JDBC_PROPS)
 
 # --- Transform: governed "Completed only" realized-revenue rule ---
-fact_completed = fact.filter(F.col("order_status") == "Completed")
+curated = build_curated(fact, dim_customer, dim_product, dim_date)
 
-curated = (
-    fact_completed.alias("f")
-        .join(dim_customer.alias("c"), "customer_key", "inner")
-        .join(dim_product.alias("p"),  "product_key",  "inner")
-        .join(dim_date.alias("d"),     "date_key",     "inner")
-        .select(
-            F.col("f.transaction_id"),
-            F.col("f.transaction_date"),
-            F.col("d.fiscal_year"),
-            F.col("d.fiscal_quarter"),
-            F.col("d.year").alias("calendar_year"),
-            F.col("d.quarter_name"),
-            F.col("d.month_name"),
-            F.col("c.customer_key"),
-            F.col("c.customer_name"),
-            F.col("c.segment").alias("customer_segment"),
-            F.col("p.product_key"),
-            F.col("p.product_name"),
-            F.col("p.product_category"),
-            F.col("f.region_key"),
-            F.col("f.quantity"),
-            F.col("f.unit_price"),
-            F.col("f.unit_cost"),
-            F.col("f.discount_pct"),
-            F.col("f.gross_amount"),
-            F.col("f.discount_amount"),
-            F.col("f.net_revenue"),
-            F.col("f.total_cost"),
-            F.col("f.gross_margin"),
-            F.col("f.gross_margin_pct"),
-            F.col("f.order_status"),
-            F.current_timestamp().alias("_ingested_at"),
-            F.lit("azsql.dbo.fact_sales").alias("_source_system"),
-        )
-)
-
-# --- Load: full overwrite (v1). Incremental merge is a future iteration. ---
+# --- Load: full overwrite of the candidate table. Consumers never read this table.
+# The DQ task checks it and publishes it to revenue.silver.fact_sales_completed. ---
 (
     curated.write
         .format("delta")
         .mode("overwrite")
+        .option("overwriteSchema", "true")
         .partitionBy("fiscal_year", "fiscal_quarter")
-        .saveAsTable(TARGET)
+        .saveAsTable(CANDIDATE)
 )

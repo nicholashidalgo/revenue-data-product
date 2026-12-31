@@ -2,12 +2,13 @@
 # notebooks/dq/run_checks_task.py
 # Nicholas Hidalgo
 #
-# Final task in the Databricks Workflow. Runs after the silver build.
+# Final task in the Databricks Workflow. Checks the candidate table, then publishes it.
+# If any gate fails, the published silver table keeps its previous contents.
 # Uses the same secret scope as the silver notebook for reconciliation.
 
 from pyspark.sql import SparkSession
 
-from dq.checks import run_checks
+from dq.checks import check_and_publish
 
 spark = SparkSession.builder.getOrCreate()
 
@@ -20,7 +21,7 @@ JDBC_PROPS = {
     "trustServerCertificate": "false",
 }
 
-result = run_checks(
+result = check_and_publish(
     spark=spark,
     jdbc_url=JDBC_URL,
     jdbc_props=JDBC_PROPS,

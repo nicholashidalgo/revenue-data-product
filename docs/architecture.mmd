@@ -1,5 +1,5 @@
 %% Architecture diagram for revenue-data-product
-%% Render this at https://mermaid.live and export as docs/architecture.png
+%% GitHub renders the copy of this diagram in README.md
 
 flowchart LR
     subgraph Source["Azure SQL (source star schema)"]
@@ -11,6 +11,7 @@ flowchart LR
 
     subgraph Lakehouse["Databricks Lakehouse"]
         direction TB
+        C["revenue.staging.fact_sales_completed_candidate<br/><i>not read by consumers</i>"]
         S["revenue.silver.fact_sales_completed<br/><i>governed product</i>"]
         R["revenue.ops.fact_sales_completed_runs<br/><i>run log + SLA</i>"]
         DQ["dq.checks<br/><i>blocking gates + reconciliation</i>"]
@@ -18,15 +19,16 @@ flowchart LR
     end
 
     subgraph Consumers["Consumers"]
-        PBI["Power BI<br/>Finance reporting"]
+        PBI["Power BI (planned)<br/>Finance reporting"]
     end
 
-    FS -->|JDBC| S
-    DC -->|JDBC| S
-    DP -->|JDBC| S
-    DD -->|JDBC| S
+    FS -->|JDBC| C
+    DC -->|JDBC| C
+    DP -->|JDBC| C
+    DD -->|JDBC| C
 
-    S --> DQ
+    C --> DQ
+    DQ -->|publish if every gate passes| S
     DQ --> R
     S --> PBI
     R -.->|health tile| PBI

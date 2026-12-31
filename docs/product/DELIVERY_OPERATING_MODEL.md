@@ -12,7 +12,7 @@ The delivery model is designed for a data product that runs as a nightly batch p
 
 A data product without a delivery operating model tends to accumulate ad-hoc changes, undocumented schema mutations, untested DQ gate modifications, and consumer surprises at month-end. The delivery operating model makes changes deliberate, documented, and safe — from backlog intake through release and post-release review.
 
-For a Finance-grade revenue product, the cost of an unplanned breaking change is high. The delivery model prevents accidental breaking changes by classifying changes upfront and routing breaking changes through consumer notification before deployment.
+For a revenue product used by Finance, the cost of an unplanned breaking change is high. The delivery model prevents accidental breaking changes by classifying changes upfront and routing breaking changes through consumer notification before deployment.
 
 ---
 
